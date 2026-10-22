@@ -49,3 +49,22 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 <!-- TEMP test C15b: README only while a deploy is running -->
 
 <!-- TEMP test C16b: README only after a rolled back deploy -->
+
+## Environment variables (value-validation test)
+
+`GET /api/env-check` reports what the app received, without printing any value.
+It answers 200 when everything it needs is set correctly and 503 with the list of problems otherwise.
+
+| Variable | Required | What it holds |
+|---|---|---|
+| `SIGNING_SECRET` | yes | Base64 of 32 bytes, 44 characters ending in `=`. Generate with `openssl rand -base64 32`. |
+| `PRIVATE_KEY` | no | A PEM private key on one line, newlines written as `\n`. |
+| `DATABASE_URL` | no | A URL whose query string contains `=`, for example `postgres://u:p@host:5432/db?sslmode=require`. |
+
+To check a value after a deploy, compare its fingerprint with the one the endpoint shows:
+
+```bash
+printf '%s' "$SIGNING_SECRET" | shasum -a 256 | cut -c1-16
+```
+
+Values that start with a quote but do not end with the same quote, for example `'abc',`, are refused by the dashboard before they are saved.
